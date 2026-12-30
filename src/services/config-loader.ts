@@ -21,15 +21,33 @@ const base = "../../playground";
 const configURL = new URL(`${base}/marksprite.config.ts`, import.meta.url);
 const importedConfig = await import(configURL.href);
 
-if (!("default" in importedConfig)) {
-  throw new Error("InvalidConfigFile: Default module is missing.");
+function isObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-if (!("components" in importedConfig.default)) {
-  throw new Error(
-    "InvalidConfigFile: Components are missing from default module.",
-  );
+function validateConfigModule() {
+  if (!isObject(importedConfig)) {
+    throw new Error("Invalid configuration module.");
+  }
+
+  if (!("default" in importedConfig)) {
+    throw new Error("Default export is missing.");
+  }
+
+  if (!isObject(importedConfig.default)) {
+    throw new Error("Default export must be an object.");
+  }
+
+  if (!("components" in importedConfig.default)) {
+    throw new Error("Components property is missing.");
+  }
+
+  if (!isObject(importedConfig.default.components)) {
+    throw new Error("Components must be an object.");
+  }
 }
+
+validateConfigModule();
 
 const config: ComponentConfig["components"] = importedConfig.default.components;
 
@@ -67,6 +85,9 @@ function checkProps(
 
 const registrationPromise = Object.entries(config).map(
   async ([name, component]) => {
+    if (!isObject(component))
+      throw new Error(`InvalidComponent: '${name}' must be an object.`);
+
     const { path: componentPath, width, height } = component;
 
     // Validate the url, width and heigth and retrieve component URL

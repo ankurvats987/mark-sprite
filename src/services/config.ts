@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { GeneratorConfig } from "./generator.js";
 
 export const config = {
   assetsDir: "assets",

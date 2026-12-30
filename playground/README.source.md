@@ -1,0 +1,5 @@
+<Hero />
+
+# Hello World
+
+<Footer />

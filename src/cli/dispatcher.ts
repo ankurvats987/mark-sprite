@@ -1,22 +1,30 @@
 import { generateReadme } from "../services/generator.js";
+import { handleGenerate } from "./commands/generate.js";
+import { getHelp } from "./flags/help.js";
+import { getVersion } from "./flags/version.js";
 import { ParsedArgs } from "./parser.js";
+import { supportedCmds } from "./registry.js";
+
+// Precedence: Unknown command > Explicit help > Version > Missing command > Execution
 
 export async function dispatch(
   args: ParsedArgs,
   generator = generateReadme,
 ): Promise<string> {
-  const { command, flags, options, positionals } = args;
+  const { command, flags } = args;
 
-  if (!command) throw new Error(`MissingCommand: Please provide a command.`);
-
-  if (command !== "generate")
+  if (command && !supportedCmds.has(command))
     throw new Error(
       `UnknownCommand: '${command}' is not a recognized command.`,
     );
 
-  const dir = positionals[0] || ".";
+  if (command === "help" || flags.includes("help")) {
+    return getHelp(args);
+  }
 
-  const result = await generator(dir);
+  if (flags.includes("version")) return getVersion();
 
-  return `Successfully generated README.md. Components rendered: ${result}`;
+  if (!command) return getHelp(args);
+
+  return await handleGenerate(args, generator);
 }

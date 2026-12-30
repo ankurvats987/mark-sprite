@@ -1,9 +1,8 @@
-import { error } from "node:console";
-import { Hero } from "../pages/Hero.js";
-import { SelectedWork } from "../pages/SelectedWork.js";
-import { Languages } from "../pages/Languages.js";
 import { Footer } from "../pages/Footer.js";
+import { Hero } from "../pages/Hero.js";
+import { Languages } from "../pages/Languages.js";
 import { Profile } from "../pages/Profile.js";
+import { SelectedWork } from "../pages/SelectedWork.js";
 
 // Build a registry of components along with their respective configs to feed into satori
 

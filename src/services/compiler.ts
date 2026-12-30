@@ -8,9 +8,10 @@ import { renderComponent } from "./renderer.js";
 export async function compileSource(source: string, render = renderComponent) {
   const parsedComponents = parseComponents(source);
 
-  // Remove duplicates
+  // Remove duplicates (Deduplication)
   const componentsSet = new Set<string>(parsedComponents);
 
+  // Mapping components to their respective SVG
   const renderedComponents = new Map<string, string>();
 
   // Concurrently rendering components

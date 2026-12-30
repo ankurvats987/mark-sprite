@@ -22,6 +22,7 @@ export async function writeAssets(
 export async function writeMarkdown(
   markdown: string,
   rootDir = ".",
+  outputFile: string,
 ): Promise<void> {
-  await writeFile(join(rootDir, config.outputFile), markdown);
+  await writeFile(join(rootDir, outputFile), markdown);
 }

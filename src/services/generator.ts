@@ -4,6 +4,8 @@ import { readFile, realpath } from "node:fs/promises";
 import { compileSource } from "./compiler.js";
 import { transformMarkdown } from "./transformer.js";
 import { writeAssets, writeMarkdown } from "./writer.js";
+import { getRegistry } from "./config-loader.js";
+import { renderComponent } from "./renderer.js";
 
 export type GeneratorConfig = {
   rootDir?: string;
@@ -26,8 +28,14 @@ export async function generateReadme({
   report?.(`Reading ${inputFile}...`);
   const source = await readFile(join(rootDir, inputFile), "utf-8");
 
+  report?.("Building registry and passing it to the renderer...");
+  const registry = await getRegistry(rootDir);
+  const render = async (name: string) => {
+    return await renderComponent(name, registry);
+  };
+
   report?.("Compiling components...");
-  const renderedComponents = await compileSource(source);
+  const renderedComponents = await compileSource(source, render);
 
   report?.("Transforming Markdown...");
   const output = transformMarkdown(source, renderedComponents);

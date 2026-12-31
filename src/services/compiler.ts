@@ -1,11 +1,12 @@
 import { parseComponents } from "./parser.js";
-import { renderComponent } from "./renderer.js";
+
+type Renderer = (name: string) => Promise<string>;
 
 // Generates a mapping of component name and their respective SVGs
 
 // Separation of concern: Abstract the function from reading the file itself.
 // Because in future the source file could be a text from an input box as well.
-export async function compileSource(source: string, render = renderComponent) {
+export async function compileSource(source: string, render: Renderer) {
   const parsedComponents = parseComponents(source);
 
   // Remove duplicates (Deduplication)
